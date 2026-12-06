@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "activeProfileId": "1200abe7-8adb-4f72-90f8-88929e3ff6cd",
+  "profiles": [
+    {
+      "id": "1200abe7-8adb-4f72-90f8-88929e3ff6cd",
+      "name": "Predefinido",
+      "rules": [
+        {
+          "id": "2668adec-3e63-4ba7-a92f-73d8513dd8a7",
+          "name": "Bloco de Notas",
+          "enabled": true,
+          "match": {
+            "processName": "notepad.exe"
+          },
+          "style": {
+            "corners": "square",
+            "borderColor": "#FF0000"
+          }
+        }
+      ]
+    }
+  ]
+}

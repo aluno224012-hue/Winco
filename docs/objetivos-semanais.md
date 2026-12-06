@@ -1,12 +1,15 @@
 # Objetivos semanais — Winco
 
-Atualizado em 19 nov 2026, a partir do que está no código (branch `main`, commit `3343310`, mais as alterações por commitar). Semanas 2 a 5 revistas depois de integrar o trabalho que faltava (ainda sem commit). Semanas 9 a 24 e pacotes de reserva copiados do plano semanal (ainda por fazer).
+Semanas 1 a 6 revistas em 3 de dezembro de 2026 com base no código, nos testes e no ensaio em Windows 11 25H2.
 
 ## Semana 1 — Ambiente e repositório
 
 - [x] Solução `Winco.slnx` com Winco.App (WPF), Winco.Core, Winco.Platform, Winco.Core.Tests (xUnit) e WincoTestTarget
 - [x] CsWin32 em Winco.Platform, com `AllowUnsafeBlocks` e `NativeMethods.txt`
 - [x] Commit "Estrutura inicial" (`b70d6c0`)
+- [x] Licença MIT e SDK .NET 10.0.402
+- [x] `dotnet build` e `dotnet test`
+- [ ] Carga de trabalho «Desenvolvimento de ambiente de trabalho .NET». O Visual Studio Community está instalado com a carga de trabalho nativa.
 
 ## Semana 2 — Listar janelas
 
@@ -14,44 +17,48 @@ Atualizado em 19 nov 2026, a partir do que está no código (branch `main`, comm
 - [x] Enumerador `Wincoenumerador.GetTopLevelWindows` — filtra visíveis, sem dono, sem `WS_EX_TOOLWINDOW`, não cloaked e com título (`IsTopLevelWindow`)
 - [x] Método `Describe(hwnd)` separado — `Wincoenumerador.Describe`, usado pelo `GetTopLevelWindows`
 - [x] MainWindow com ListBox e botão Atualizar
+- [x] Bloco de Notas, Paint, Explorador e Chrome aparecem uma vez com o executável esperado
 
 ## Semana 3 — Aplicar atributos
 
-- [x] `DwmStyler` com `SetCorners`, `SetBorderColor`, `SetCaptionColor`, `SetCaptionTextColor`, `SetDarkTitleBar` e `SetBackdrop`, que devolvem `bool` sem lançar exceção
+- [x] `DwmStyler` com `SetCorners`, `SetBorderColor`, `SetCaptionColor`, `SetCaptionTextColor`, `SetDarkTitleBar` e `SetBackdrop`, que devolvem o HRESULT
 - [x] Teste unitário da conversão `#RRGGBB` → COLORREF — `ColorConversionTests` (4 casos)
 - [x] `SetOpacity` e `ResetOpacity` no `DwmStyler`
 - [x] `SetWindowPos` com `SWP_FRAMECHANGED` depois do modo escuro — dentro do `DwmStyler.SetDarkTitleBar`
 - [x] WincoTestTarget com um formulário "Alvo de teste" — o `Form1` tem agora esse título e 400×300
-- [x] Janela do Winco com os botões das ações + Repor e barra de estado — Modo escuro, Cantos retos, Borda vermelha, Barra azul, Texto branco, Mica, Opacidade 70% e Repor
+- [x] Janela do Winco com os sete botões de estilo, **Repor** e HRESULT na barra de estado
+- [ ] Confirmar os sete efeitos visuais no Alvo de teste. Cantos, opacidade e a reposição dos dois efeitos foram observados. [Resultados do ensaio](compatibilidade.md)
 
 ## Semana 4 — Compatibilidade e decisão
 
-- [ ] `docs/compatibilidade.md` (modelo criado; falta preencher com os testes)
-- [ ] `docs/decisao-m1.md` (modelo criado; falta preencher com os testes)
-- [ ] Tag `v0.1` (o repositório ainda não tem tags)
+- [ ] Completar a matriz em [compatibilidade.md](compatibilidade.md), com os resultados já medidos para WincoTestTarget, Definições e Gestor de Tarefas
+- [x] Registar os processos da janela principal e da janela filha das Definições
+- [x] Registar os sete HRESULTs do Gestor de Tarefas
+- [ ] Fechar a [decisão do marco 1](decisao-m1.md) após os restantes ensaios
+- [ ] Tag `v0.1` e release com captura de ecrã
 
 ## Semana 5 — Modelo de regras
 
 - [x] `RgbColor` (Parse, TryParse, ToString, ToColorRef) — `Winco.Core/Rules/RgbColor.cs`
 - [x] Enums `CornerPreference` e `BackdropKind` em Winco.Core — `Winco.Core/Rules/`
 - [x] Records `MatchCriteria`, `WindowStyle` e `Rule` — `Winco.Core/Rules/`
-- [x] `RuleMatcher.FindMatch` — `Winco.Core/Rules/RuleMatcher.cs`
-- [x] `RuleMatcherTests` (cerca de 15 testes) — `Winco.Core.Tests/TestesMatcherRegras.cs` (21 casos), mais `TestesRgbColor.cs`
+- [x] `RuleMatcher.FindMatch` — `Winco.Core/Rules/MatcherRegras.cs`
+- [x] `TestesMatcherRegras.cs` cobre também uma janela com `ProcessName = "?"`. `TestesRgbColor.cs` verifica a conversão para COLORREF.
 
 ## Semana 6 — Guardar e carregar
 
-- [ ] `WincoConfig` e `Profile`
-- [ ] Opções JSON (camelCase, enums como texto, conversor de `RgbColor`)
-- [ ] `ConfigStore` com `Load` e `Save` (ficheiro temporário + troca)
-- [ ] Testes do `ConfigStore`
-- [ ] `tests/fixtures/config-v1.json`
+- [x] `WincoConfig` e `Profile` com os três tipos de definições reservados
+- [x] `WincoJson.Options` com camelCase, enums como texto, omissão de nulos e cores em `#RRGGBB`
+- [x] `ConfigStore` guarda por substituição do ficheiro temporário e recupera de JSON corrompido com `config.corrupt.json`
+- [x] A aplicação carrega a configuração e cria `%APPDATA%\Winco\config.json` com o perfil Predefinido no primeiro arranque
+- [x] Testes do `ConfigStore` e [config-v1.json](../tests/fixtures/config-v1.json) gerado com o código de gravação e uma regra para o Bloco de Notas
 
 ## Semana 7 — Detetar janelas novas
 
-- [ ] `WindowWatcher` com `SetWinEventHook` (SHOW, DESTROY, FOREGROUND)
-- [ ] Delegate guardado num campo
-- [ ] Callback que só enfileira (`Channel`)
-- [ ] `Dispose` com `UnhookWinEvent`
+- [x] `WindowWatcher` com `SetWinEventHook` (SHOW, DESTROY, FOREGROUND)
+- [x] Delegate guardado num campo
+- [x] Callback que só enfileira (`Channel`)
+- [x] `Dispose` com `UnhookWinEvent`
 
 ## Semana 8 — Aplicar automaticamente
 

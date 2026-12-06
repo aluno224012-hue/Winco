@@ -56,6 +56,15 @@ public class TestesMatcherRegras
     }
 
     [Fact]
+    public void ProcessName_Desconhecido_NaoCorresponde()
+    {
+        var janela = BlocoDeNotas with { ProcessName = "?", ProcessPath = null };
+        var regra = Regra("Bloco", new MatchCriteria("notepad.exe"));
+
+        Assert.Null(RuleMatcher.FindMatch([regra], janela));
+    }
+
+    [Fact]
     public void RegraDesligada_EIgnorada()
     {
         var regra = Regra("Desligada", new MatchCriteria("notepad.exe"), enabled: false);

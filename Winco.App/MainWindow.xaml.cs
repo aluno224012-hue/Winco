@@ -26,8 +26,6 @@ public partial class MainWindow : Window
  
     private void LoadWindows()
     {
-        // Trocar a lista apaga a seleção, por isso o SelectionChanged
-        // corre sozinho e desativa os botões.
         WindowsList.ItemsSource = Wincoenumerador.GetTopLevelWindows();
     }
  
@@ -42,10 +40,7 @@ public partial class MainWindow : Window
             : $"Selecionada: {window.ProcessName} — {window.Title}";
     }
  
-    // Todos os botões fazem o mesmo: pegam na janela selecionada, chamam um
-    // método do DwmStyler com o Handle dela e mostram se correu bem.
-    // "action" é o método a chamar: recebe o Handle (nint) e devolve bool.
-    private void ApplyToSelected(string description, Func<nint, bool> action)
+    private void ApplyToSelected(string description, Func<nint, int?> action)
     {
         if (SelectedWindow is not WindowInfo window)
         {
@@ -53,11 +48,13 @@ public partial class MainWindow : Window
             return;
         }
  
-        bool ok = action(window.Handle);
- 
-        StatusText.Text = ok
-            ? $"{description}: aplicado a {window.ProcessName}."
-            : $"{description}: o Windows recusou. A janela pode já ter fechado (carrega em Atualizar) ou ser de uma app aberta como administrador.";
+        int? result = action(window.Handle);
+        StatusText.Text = result switch
+        {
+            null => $"{description}: ignorada. A aplicação já gere a opacidade da janela.",
+            < 0 => $"{description}: erro 0x{result.Value:X8} em {window.ProcessName}.",
+            _ => $"{description}: HRESULT 0x{result.Value:X8} em {window.ProcessName}."
+        };
     }
  
     private void Modo_Escuro_Click(object sender, RoutedEventArgs e)
@@ -105,23 +102,20 @@ public partial class MainWindow : Window
     private void Repor_Click(object sender, RoutedEventArgs e)
     {
         const uint DefaultColor = 0xFFFFFFFF;
- 
-        ApplyToSelected("Repor", handle =>
-            DwmStyler.SetDarkTitleBar(handle, false)
-            & DwmStyler.SetCorners(handle, CornerStyle.Default)
-            & DwmStyler.SetBorderColor(handle, DefaultColor)
-            & DwmStyler.SetCaptionColor(handle, DefaultColor)
-            & DwmStyler.SetCaptionTextColor(handle, DefaultColor)
-            & DwmStyler.SetBackdrop(handle, BackdropStyle.Auto)
-            & ResetOpacityIfChanged(handle));
-    }
 
-    // O ResetOpacity devolve false quando nunca mexemos na opacidade desta janela.
-    // Para o Repor isso não é um erro, por isso conta sempre como "correu bem".
-    private static bool ResetOpacityIfChanged(nint handle)
-    {
-        DwmStyler.ResetOpacity(handle);
-        return true;
+        ApplyToSelected("Repor", handle =>
+        {
+            int[] results =
+            [
+                DwmStyler.SetDarkTitleBar(handle, false),
+                DwmStyler.SetCorners(handle, CornerStyle.Default),
+                DwmStyler.SetBorderColor(handle, DefaultColor),
+                DwmStyler.SetCaptionColor(handle, DefaultColor),
+                DwmStyler.SetCaptionTextColor(handle, DefaultColor),
+                DwmStyler.SetBackdrop(handle, BackdropStyle.Auto),
+                DwmStyler.ResetOpacity(handle)
+            ];
+            return Array.Find(results, result => result < 0);
+        });
     }
 }
- 

@@ -1,5 +1,7 @@
 using Winco.Core.Rules;
 
+namespace Winco.Core.Config;
+
 public class WincoConfig
 {
     public int SchemaVersion { get; set; } = 1;
@@ -16,3 +18,7 @@ public class Profile
     public TaskbarSettings? Taskbar { get; set; }
     public DesktopSettings? Desktop { get; set; }
 }
+
+public class ThemeSettings { }
+public class TaskbarSettings { }
+public class DesktopSettings { }
